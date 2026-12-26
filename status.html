@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cek Status Peminjaman — Pinjamip</title>
+    <link rel="icon" href="icons/icon-192.png" type="image/png">
+    <meta name="theme-color" content="#FAF5EF">
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS & SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style type="text/tailwindcss">
+        @custom-variant dark (&:where(.dark-mode, .dark, .dark-mode *, .dark *));
+    </style>
+    <style>
+
+        :root {
+            --bg-main: #FAF5EF;              /* Warm Cream */
+            --bg-card: #FFFFFF;              /* Crisp White */
+            --border-card: rgba(254, 215, 170, 0.85); /* Warm Orange-Peach */
+            --border-muted: #FED7AA;
+            
+            --text-heading: #0F172A;         /* Slate 900 */
+            --text-body: #1E293B;            /* Slate 800 */
+            --text-muted: #64748B;           /* Slate 500 */
+
+            --accent: #FF7300;               /* Official Cabinet Orange */
+            --bg-pill: #FFF7ED;
+            --shadow-card: 0 8px 24px -6px rgba(255, 115, 0, 0.10);
+        }
+
+        html.dark-mode {
+            --bg-main: #080C14;
+            --bg-card: #111827;
+            --border-card: rgba(255, 255, 255, 0.1);
+            --border-muted: rgba(255, 255, 255, 0.08);
+            
+            --text-heading: #F8FAFC;
+            --text-body: #E2E8F0;
+            --text-muted: #94A3B8;
+
+            --accent: #FF7300;
+            --bg-pill: rgba(30, 41, 59, 0.7);
+            --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        body, input, button, select, textarea {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-body);
+            min-height: 100vh;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        h1, h2, h3, .font-outfit {
+            font-family: 'Outfit', sans-serif !important;
+        }
+
+        /* Protect Font Awesome Icons */
+        i.fa-solid, i.fa-regular, i.fa-brands, .fa, .fa-solid, .fa-brands, [class*="fa-"] {
+            font-family: var(--fa-style-family, "Font Awesome 6 Free") !important;
+        }
+        i.fa-brands, .fa-brands {
+            font-family: "Font Awesome 6 Brands" !important;
+        }
+
+        .ui-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            box-shadow: var(--shadow-card);
+        }
+
+        .ui-heading { color: var(--text-heading) !important; }
+        .ui-body { color: var(--text-body) !important; }
+        .ui-muted { color: var(--text-muted) !important; }
+        .ui-pill { background: var(--bg-pill); border: 1px solid var(--border-muted); }
+
+        .btn-kabinet {
+            background-color: #FF7300;
+            color: #FFFFFF;
+            transition: all 0.2s ease;
+        }
+        .btn-kabinet:hover {
+            background-color: #EA580C;
+            box-shadow: 0 6px 20px -2px rgba(255, 115, 0, 0.35);
+        }
+    </style>
+</head>
+<body class="selection:bg-orange-500 selection:text-white min-h-screen flex flex-col justify-between">
+
+    <!-- TOP NAVBAR -->
+    <header class="sticky top-0 z-40 w-full px-3 sm:px-6 pt-2.5 pb-1.5">
+        <div class="max-w-4xl mx-auto ui-card rounded-2xl px-3.5 py-2 sm:py-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <a href="index.html" class="w-8 h-8 rounded-xl ui-pill flex items-center justify-center ui-body hover:text-[#FF7300] transition-all" title="Kembali ke Katalog">
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                </a>
+                <span class="text-orange-200 dark:text-gray-700">|</span>
+                <div class="flex items-center gap-2">
+                    <img src="IMIP.png" alt="IMIP Logo" class="h-5 sm:h-6 w-auto object-contain" onerror="this.src='icons/icon-192.png'">
+                    <span class="font-outfit font-extrabold text-sm sm:text-base ui-heading tracking-tight">Cek Status</span>
+                </div>
+            </div>
+
+            <button onclick="toggleTheme()" class="w-8 h-8 rounded-xl ui-pill flex items-center justify-center ui-body hover:text-[#FF7300]">
+                <i id="theme-icon" class="fa-solid fa-moon text-xs"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTENT WRAPPER -->
+    <main class="max-w-4xl mx-auto w-full px-3 sm:px-6 pt-2 sm:pt-4 space-y-3 sm:space-y-4 flex-1">
+
+        <!-- Search Box -->
+        <div class="ui-card rounded-2xl p-4 sm:p-6 space-y-3 text-center max-w-md mx-auto border-orange-200 dark:border-white/10 shadow-sm">
+            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-orange-500/10 text-[#FF7300] border border-orange-500/20 flex items-center justify-center mx-auto text-base sm:text-lg">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-lg font-bold font-outfit ui-heading">Cek Status Peminjaman</h1>
+                <p class="text-[11.5px] ui-muted mt-0.5 leading-relaxed">
+                    Ketik <strong>Nomor WhatsApp</strong> atau <strong>Kode Peminjaman</strong> Anda.
+                </p>
+            </div>
+
+            <form onsubmit="cariStatus(event)" class="flex flex-col sm:flex-row gap-2 pt-0.5">
+                <input type="text" id="input-query" placeholder="Ketik No. WA / Kode PJM..." required
+                       class="flex-1 px-3 py-2 rounded-xl ui-card ui-heading text-xs sm:text-sm focus:outline-none focus:border-[#FF7300]">
+                <button type="submit" id="btn-cari" class="px-4 py-2 rounded-xl btn-kabinet font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap">
+                    <i class="fa-solid fa-magnifying-glass"></i> Cari Status
+                </button>
+            </form>
+
+            <!-- Quick Demo IDs -->
+            <div class="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
+                <span class="text-[10.5px] ui-muted font-semibold">Coba cepat:</span>
+                <button type="button" onclick="cobaDemoId('PJM-DEMO-001')" class="px-2 py-0.5 rounded-full text-[10.5px] font-mono font-bold bg-orange-500/10 text-[#FF7300] border border-orange-500/25 hover:bg-orange-500/20 cursor-pointer transition-colors">PJM-DEMO-001</button>
+                <button type="button" onclick="cobaDemoId('PJM-DEMO-002')" class="px-2 py-0.5 rounded-full text-[10.5px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/20 cursor-pointer transition-colors">PJM-DEMO-002</button>
+            </div>
+
+            <!-- Petunjuk Bantuan (Ringkas & Collapsible) -->
+            <div class="space-y-1.5 text-left pt-0.5">
+                <div class="text-center">
+                    <button type="button" onclick="togglePetunjukInfo()" class="text-[11px] font-semibold text-[#FF7300] hover:underline inline-flex items-center gap-1">
+                        <i class="fa-regular fa-circle-question"></i> <span id="text-toggle-petunjuk">Bantuan pencarian</span>
+                    </button>
+                </div>
+
+                <div id="info-petunjuk-box" class="hidden p-2.5 rounded-xl bg-orange-500/10 border border-orange-500/25 relative text-xs transition-all">
+                    <button type="button" onclick="togglePetunjukInfo()" class="absolute top-1.5 right-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-white p-1" title="Tutup">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                    <div class="flex items-center gap-1 font-bold text-[#FF7300] mb-1 text-[11px]">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span>Petunjuk Pencarian:</span>
+                    </div>
+                    <ul class="text-[11px] ui-body space-y-0.5 pr-4 list-disc list-inside leading-relaxed">
+                        <li><strong>No. WhatsApp:</strong> Gunakan nomor WA aktif yang didaftarkan (contoh: <span class="font-mono">0857...</span>).</li>
+                        <li><strong>Kode Pinjam:</strong> Format <span class="font-mono font-semibold text-[#FF7300]">PJM-TANGGAL-XXXX</span>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <p class="text-[10.5px] ui-muted pt-0.5">
+                <i class="fa-solid fa-shield-halved text-[#FF7300] mr-1"></i> Data identitas pribadi Anda aman & terlindungi.
+            </p>
+        </div>
+
+        <!-- Result Container -->
+        <div id="result-container" class="space-y-3 max-w-md mx-auto">
+            <!-- Dynamically populated -->
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="max-w-4xl mx-auto w-full px-4 py-3 sm:py-4 mt-auto text-center text-[11px] sm:text-xs ui-muted">
+        <p>© 2026 Pinjamip — LDK IMIP</p>
+    </footer>
+
+    <script src="demo-data.js"></script>
+    <script>
+        const DEFAULT_API_URL = "";
+        const STORAGE_KEY_API   = "PINJAM_IMIP_API_URL";
+        const STORAGE_KEY_LOCAL = window.PINJAM_DEMO_STORAGE_KEY || "PINJAM_IMIP_DEMO_DB_V1";
+
+        let localDB = { peminjaman: [] };
+        try {
+            if (typeof window.getPinjamDemoDB === 'function') {
+                const seeded = window.getPinjamDemoDB();
+                if (seeded && Array.isArray(seeded.peminjaman)) localDB.peminjaman = seeded.peminjaman;
+            }
+        } catch(e) {}
+
+        function cobaDemoId(id) {
+            const inp = document.getElementById('input-query');
+            if (!inp) return;
+            inp.value = id;
+            const fakeEvent = { preventDefault: () => {} };
+            cariStatus(fakeEvent);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+        });
+
+        function initTheme() {
+            const isDark = localStorage.getItem('theme') === 'dark';
+            if (isDark) {
+                document.documentElement.classList.add('dark-mode', 'dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun text-sm text-amber-400';
+            } else {
+                document.documentElement.classList.remove('dark-mode', 'dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-moon text-sm';
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark-mode')) {
+                html.classList.remove('dark-mode', 'dark');
+                localStorage.setItem('theme', 'light');
+                icon.className = 'fa-solid fa-moon text-sm';
+            } else {
+                html.classList.add('dark-mode', 'dark');
+                localStorage.setItem('theme', 'dark');
+                icon.className = 'fa-solid fa-sun text-sm text-amber-400';
+            }
+        }
+
+        function getApiUrl() {
+            return "";
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function getAdminWaClean() {
+            try {
+                const savedSet = localStorage.getItem("PINJAM_IMIP_SETTINGS");
+                if (savedSet) {
+                    const parsed = JSON.parse(savedSet);
+                    if (parsed && parsed.no_wa_admin) {
+                        let d = String(parsed.no_wa_admin).replace(/[^0-9]/g, "");
+                        if (d.startsWith("0")) d = "62" + d.slice(1);
+                        else if (d.startsWith("8")) d = "62" + d;
+                        if (d.length >= 10) return d;
+                    }
+                }
+            } catch (e) {}
+            return "6281234567890";
+        }
+
+        function formatTglRapi(dateStr) {
+            if (!dateStr) return "-";
+            return String(dateStr).replace(/(\s+|T)\d{2}:\d{2}:\d{2}.*$/i, "").trim() || String(dateStr);
+        }
+
+        function togglePetunjukInfo() {
+            const box = document.getElementById('info-petunjuk-box');
+            const txt = document.getElementById('text-toggle-petunjuk');
+            if (box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                txt.innerText = "Tutup bantuan";
+            } else {
+                box.classList.add('hidden');
+                txt.innerText = "Bantuan pencarian";
+            }
+        }
+
+        async function cariStatus(e) {
+            e.preventDefault();
+            const rawQuery = (document.getElementById('input-query').value || "").trim();
+            const query = rawQuery.toLowerCase();
+            const container = document.getElementById('result-container');
+            const btn = document.getElementById('btn-cari');
+
+            if (!query) return;
+
+            const isGenericPrefix = /^(pjm|pjm-|202\d)$/i.test(query);
+            if (query.length < 3 || isGenericPrefix) {
+                container.innerHTML = `
+                    <div class="ui-card p-6 rounded-2xl text-center space-y-2 border-orange-200">
+                        <i class="fa-solid fa-circle-info text-3xl text-[#FF7300]"></i>
+                        <h3 class="font-bold text-sm ui-heading">Kata Kunci Terlalu Singkat / Umum</h3>
+                        <p class="text-xs ui-muted">Masukkan minimal 3 huruf nama lengkap, nomor WhatsApp lengkap (min. 8 digit), atau ID Peminjaman lengkap (misal: PJM-20261104-1234).</p>
+                    </div>
+                `;
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Mencari...`;
+            container.innerHTML = `
+                <div class="ui-card p-4 sm:p-5 rounded-2xl space-y-4 border border-orange-200/50 dark:border-white/5 animate-pulse shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <div class="h-4 bg-orange-200/60 dark:bg-gray-800 rounded-md w-28"></div>
+                        <div class="h-5 bg-orange-100 dark:bg-gray-800 rounded-full w-24"></div>
+                    </div>
+                    <div class="space-y-2 py-1">
+                        <div class="h-4.5 bg-slate-200 dark:bg-gray-800 rounded w-44"></div>
+                        <div class="h-3 bg-slate-100 dark:bg-gray-800 rounded w-60"></div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-orange-50/70 dark:bg-gray-800/40 space-y-2 border border-orange-100/50 dark:border-white/5">
+                        <div class="h-3 bg-orange-200/60 dark:bg-gray-700 rounded w-1/3"></div>
+                        <div class="h-3.5 bg-slate-200/80 dark:bg-gray-700 rounded w-3/4"></div>
+                    </div>
+                    <div class="flex items-center justify-center gap-2 py-1 text-xs text-[#FF7300] font-bold">
+                        <i class="fa-solid fa-arrows-rotate fa-spin text-xs"></i>
+                        <span>Sedang memeriksa database pengajuan...</span>
+                    </div>
+                </div>
+            `;
+
+            let hasil = [];
+            const apiUrl = getApiUrl();
+            if (apiUrl) {
+                try {
+                    // Cek jika query adalah nomor telepon, cari dengan versi tanpa 0/62 terlebih dahulu (format spreadsheet)
+                    const digits = query.replace(/[^0-9]/g, "");
+                    let qPrimary = query;
+                    if (digits.length >= 8) {
+                        qPrimary = digits.replace(/^(?:62|0)/, "");
+                    }
+
+                    const res = await fetch(`${apiUrl}?action=check_status&query=${encodeURIComponent(qPrimary)}`);
+                    const json = await res.json();
+                    if (json.public_settings) {
+                        try {
+                            const existing = JSON.parse(localStorage.getItem("PINJAM_IMIP_SETTINGS") || "{}");
+                            localStorage.setItem("PINJAM_IMIP_SETTINGS", JSON.stringify({ ...existing, ...json.public_settings }));
+                        } catch(e) {}
+                    }
+                    if (json.success && json.hasil && json.hasil.length > 0) {
+                        hasil = json.hasil;
+                    } else if (qPrimary !== query) {
+                        // Coba fallback dengan query original
+                        const res2 = await fetch(`${apiUrl}?action=check_status&query=${encodeURIComponent(query)}`);
+                        const json2 = await res2.json();
+                        if (json2.success && json2.hasil) hasil = json2.hasil;
+                    }
+                } catch(err) {}
+            }
+
+            // Filter & sanitasi hasil dari server agar tetap mematuhi aturan ketat (jika code.gs di server belum di-redeploy)
+            if (hasil.length > 0) {
+                const cleanQ = query.replace(/[^0-9]/g, "");
+                const strippedQ = cleanQ.replace(/^(?:62|0)/, "");
+                hasil = hasil.filter(p => {
+                    const nama = String(p.nama_peminjam || "").toLowerCase().trim();
+                    const id = String(p.id_pinjam || "").toLowerCase().trim();
+                    const matchId = (id === query) || (query.length === 4 && id.endsWith("-" + query));
+                    const matchNama = !/^(pjm|pjm-|202\d|\d+)$/i.test(query) && query.length >= 3 && nama.includes(query);
+                    const matchWa = strippedQ.length >= 8;
+                    return matchId || matchNama || matchWa;
+                });
+            }
+
+            // Fallback search di data lokal
+            if (hasil.length === 0) {
+                const cleanQ = query.replace(/[^0-9]/g, "");
+                const strippedQ = cleanQ.replace(/^(?:62|0)/, "");
+                hasil = localDB.peminjaman.filter(p => {
+                    const wa = (p.kontak_wa || "").toString().replace(/[^0-9]/g, "");
+                    const strippedWa = wa.replace(/^(?:62|0)/, "");
+                    const nama = (p.nama_peminjam || "").toLowerCase().trim();
+                    const id = (p.id_pinjam || "").toLowerCase().trim();
+
+                    const matchWa = strippedQ.length >= 8 && strippedWa.length >= 8 && (
+                        strippedWa === strippedQ || strippedWa.endsWith(strippedQ) || strippedQ.endsWith(strippedWa)
+                    );
+                    const matchId = (id === query) || (query.length === 4 && id.endsWith("-" + query));
+                    const matchNama = !/^(pjm|pjm-|202\d|\d+)$/i.test(query) && query.length >= 3 && nama.includes(query);
+                    return matchWa || matchNama || matchId;
+                }).map(p => {
+                    let items = [];
+                    try { items = JSON.parse(p.items_json || "[]"); } catch(e) {}
+                    let waStr = String(p.kontak_wa || "").trim().replace(/^'/, "");
+                    let maskedWa = waStr;
+                    if (waStr && waStr !== "#ERROR!" && !waStr.includes("ERROR") && waStr.length > 7) {
+                        maskedWa = waStr.substring(0, 4) + "****" + waStr.substring(waStr.length - 4);
+                    }
+
+                    return {
+                        id_pinjam: p.id_pinjam,
+                        no_surat: p.no_surat || "-",
+                        nama_peminjam: p.nama_peminjam,
+                        kontak_wa_masked: maskedWa,
+                        asal_organisasi: p.asal_organisasi,
+                        tgl_pengambilan: p.tgl_pengambilan,
+                        tgl_pengembalian: p.tgl_pengembalian,
+                        tujuan: p.tujuan,
+                        tempat_kegiatan: p.tempat_kegiatan || "-",
+                        items: items,
+                        status: p.status,
+                        catatan_publik: p.catatan_admin || "",
+                        created_at: p.created_at
+                    };
+                });
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Cari Status`;
+
+            if (hasil.length === 0) {
+                container.innerHTML = `
+                    <div class="ui-card p-6 rounded-2xl text-center space-y-2 border-orange-200">
+                        <i class="fa-solid fa-circle-exclamation text-3xl text-amber-500"></i>
+                        <h3 class="font-bold text-sm ui-heading">Pengajuan Tidak Ditemukan</h3>
+                        <p class="text-xs ui-muted">Pastikan nomor WhatsApp lengkap (min. 8 digit), nama peminjam, atau kode unik ID sesuai saat pengisian formulir.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = "";
+            const adminWaClean = getAdminWaClean();
+
+            hasil.forEach(item => {
+                const statusMeta = getStatusMeta(item.status);
+
+                let itemsListHtml = "";
+                if (Array.isArray(item.items) && item.items.length > 0) {
+                    itemsListHtml = item.items.map(it => `
+                        <div class="flex items-center justify-between text-xs py-1 border-b border-orange-200/60 dark:border-gray-800">
+                            <span class="ui-heading font-semibold">• ${escapeHtml(it.nama_barang)}</span>
+                            <span class="font-bold text-[#FF7300]">${escapeHtml(it.jumlah)} unit</span>
+                        </div>
+                    `).join("");
+                } else {
+                    itemsListHtml = `<span class="text-xs ui-muted italic">1 Unit Perlengkapan</span>`;
+                }
+
+                // Format tanggal rapi tanpa :00:00:00
+                const tglAmbilClean = escapeHtml(formatTglRapi(item.tgl_pengambilan));
+                const tglKembaliClean = escapeHtml(formatTglRapi(item.tgl_pengembalian));
+
+                // Sanitasi nomor kontak WA (cegah tulisan #ERROR! dari formula spreadsheet lama)
+                let rawKontak = String(item.kontak_wa_masked || item.kontak_wa || "").trim().replace(/^'/, "");
+                let cleanMaskedWa = rawKontak;
+                if (!cleanMaskedWa || cleanMaskedWa === "#ERROR!" || cleanMaskedWa.includes("ERROR") || cleanMaskedWa.length < 5) {
+                    const rawDigits = rawQuery.replace(/[^0-9]/g, "");
+                    if (rawDigits.length >= 8) {
+                        const standardWa = rawDigits.startsWith("62") ? ("0" + rawDigits.slice(2)) : rawDigits;
+                        cleanMaskedWa = standardWa.length > 7 ? (standardWa.substring(0, 4) + "****" + standardWa.substring(standardWa.length - 4)) : standardWa;
+                    } else {
+                        cleanMaskedWa = "Nomor Terverifikasi";
+                    }
+                }
+
+                const waPesan = `Assalamu'alaikum Admin Inventaris LDK IMIP, saya ingin menanyakan perkembangan pengajuan peminjaman *${item.id_pinjam}* atas nama *${item.nama_peminjam}* (${item.asal_organisasi}). Jazakumullah khairan.`;
+                const waLinkAdmin = `https://wa.me/${adminWaClean}?text=${encodeURIComponent(waPesan)}`;
+
+                const card = document.createElement('div');
+                card.className = "ui-card p-4 sm:p-5 rounded-2xl space-y-3.5 border-orange-200 dark:border-white/10 shadow-sm";
+                card.innerHTML = `
+                    <!-- Header Card: ID, Nama, Status -->
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 border-b border-orange-200/70 dark:border-gray-800 pb-3">
+                        <div class="space-y-1">
+                            <span class="inline-block font-mono text-[11px] font-bold px-2.5 py-0.5 rounded bg-orange-500/10 text-[#FF7300] border border-orange-500/20">
+                                ${escapeHtml(item.id_pinjam)}
+                            </span>
+                            <h3 class="font-outfit font-extrabold text-base sm:text-lg ui-heading tracking-tight leading-snug">
+                                ${escapeHtml(item.nama_peminjam)}
+                            </h3>
+                            <p class="text-xs ui-muted flex items-center gap-1.5 flex-wrap">
+                                <span><i class="fa-solid fa-building-user text-[11px] mr-1"></i>${escapeHtml(item.asal_organisasi || 'Umum')}</span>
+                                <span class="opacity-40">•</span>
+                                <span><i class="fa-solid fa-phone text-[11px] mr-1"></i>Kontak: <strong class="ui-body font-mono font-semibold">${escapeHtml(cleanMaskedWa)}</strong></span>
+                            </p>
+                        </div>
+                        <span class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap shadow-xs ${statusMeta.badgeClass}">
+                            ${escapeHtml(statusMeta.label)}
+                        </span>
+                    </div>
+
+                    <!-- Daftar Barang -->
+                    <div class="ui-pill p-3 rounded-xl space-y-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#FF7300] block">
+                            <i class="fa-solid fa-boxes-stacked mr-1"></i> Daftar Barang yang Diajukan
+                        </span>
+                        <div class="space-y-0.5">
+                            ${itemsListHtml}
+                        </div>
+                    </div>
+
+                    <!-- Jadwal & Lokasi & Keperluan (Kontras Tinggi & Tegas) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                        <div class="ui-pill p-2.5 rounded-xl space-y-1">
+                            <span class="block text-[10px] uppercase font-bold ui-muted tracking-wider">
+                                Periode Peminjaman
+                            </span>
+                            <span class="font-bold ui-heading text-xs flex items-center gap-1.5">
+                                <i class="fa-regular fa-calendar-days text-[#FF7300]"></i> ${tglAmbilClean} s.d ${tglKembaliClean}
+                            </span>
+                        </div>
+                        <div class="ui-pill p-2.5 rounded-xl space-y-1">
+                            <span class="block text-[10px] uppercase font-bold ui-muted tracking-wider">
+                                Tempat Kegiatan
+                            </span>
+                            <span class="font-bold text-[#FF7300] text-xs flex items-center gap-1.5">
+                                <i class="fa-solid fa-location-dot text-rose-500"></i> ${escapeHtml(item.tempat_kegiatan || '-')}
+                            </span>
+                        </div>
+                        <div class="ui-pill p-2.5 rounded-xl space-y-1">
+                            <span class="block text-[10px] uppercase font-bold ui-muted tracking-wider">
+                                Keperluan
+                            </span>
+                            <span class="font-semibold ui-body text-xs italic block truncate" title="${escapeHtml(item.tujuan || '-')}">
+                                "${escapeHtml(item.tujuan || '-')}"
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Informasi Status & Catatan Admin (Serasi & Kontras Jelas) -->
+                    <div class="p-3 sm:p-3.5 rounded-xl bg-orange-500/10 border-l-4 border-l-[#FF7300] border border-orange-200 dark:border-white/10 text-xs space-y-1.5">
+                        <div class="flex items-center gap-1.5 font-bold text-[#FF7300] text-xs">
+                            <i class="fa-solid fa-circle-info text-sm"></i>
+                            <span>Informasi Status:</span>
+                        </div>
+                        <p class="font-semibold ui-heading text-xs leading-relaxed">
+                            ${escapeHtml(statusMeta.desc)}
+                        </p>
+                        ${item.catatan_publik ? `
+                            <div class="mt-2 pt-2 border-t border-orange-200/60 dark:border-white/10">
+                                <span class="font-bold text-[#FF7300] flex items-center gap-1 text-xs">
+                                    <i class="fa-solid fa-note-sticky"></i> Catatan Khusus Admin:
+                                </span>
+                                <p class="font-semibold ui-body text-xs mt-0.5">${escapeHtml(item.catatan_publik)}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Tombol Chat WA ke Admin -->
+                    <a href="${waLinkAdmin}" target="_blank" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all">
+                        <i class="fa-brands fa-whatsapp text-sm"></i> Hubungi Admin Inventaris via WhatsApp
+                    </a>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function getStatusMeta(status) {
+            const s = (status || "").toUpperCase();
+            if (s === "MENUNGGU VERIFIKASI") {
+                return {
+                    label: "Menunggu Verifikasi",
+                    badgeClass: "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300 dark:border-amber-700",
+                    desc: "Pengajuan Anda telah diterima dan sedang diperiksa ketersediaannya oleh Admin Inventaris LDK IMIP."
+                };
+            } else if (s === "MENUNGGU KONFIRMASI PEMINJAM") {
+                return {
+                    label: "Menunggu Konfirmasi Anda",
+                    badgeClass: "bg-orange-100 text-[#EA580C] dark:bg-orange-950/60 dark:text-orange-300 border border-orange-300 dark:border-orange-700",
+                    desc: "Pengajuan telah disetujui secara administratif. Admin Inventaris telah/akan mengirimkan Surat Perjanjian Peminjaman via WhatsApp. Harap konfirmasi persetujuan Anda."
+                };
+            } else if (s === "DIKONFIRMASI") {
+                return {
+                    label: "Dikonfirmasi (Siap Diambil)",
+                    badgeClass: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700",
+                    desc: "Perjanjian peminjaman telah dikonfirmasi kedua pihak. Barang siap diambil sesuai tanggal yang telah disepakati."
+                };
+            } else if (s === "SEDANG DIPINJAM") {
+                return {
+                    label: "Sedang Dipinjam",
+                    badgeClass: "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-300 dark:border-blue-700",
+                    desc: "Barang telah diserahterimakan dan saat ini dalam masa peminjaman Anda. Harap merawat barang dan mengembalikan tepat waktu."
+                };
+            } else if (s === "SELESAI") {
+                return {
+                    label: "Selesai Dikembalikan",
+                    badgeClass: "bg-teal-100 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-300 dark:border-teal-700",
+                    desc: "Barang telah diverifikasi kembali oleh Admin Inventaris. Terima kasih telah menjaga inventaris organisasi."
+                };
+            } else if (s === "DITOLAK") {
+                return {
+                    label: "Ditolak",
+                    badgeClass: "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-300 dark:border-rose-700",
+                    desc: "Mohon maaf, pengajuan belum dapat disetujui untuk jadwal ini (misal: inventaris bentrok pemakaian prioritas)."
+                };
+            } else if (s === "DIBATALKAN") {
+                return {
+                    label: "Dibatalkan",
+                    badgeClass: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-300 dark:border-gray-700",
+                    desc: "Pengajuan peminjaman telah dibatalkan."
+                };
+            }
+
+            return {
+                label: s || "Unknown",
+                badgeClass: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-300",
+                desc: "Status pengajuan dalam proses pembaruan."
+            };
+        }
+    </script>
+</body>
+</html>

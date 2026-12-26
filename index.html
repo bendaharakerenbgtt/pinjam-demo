@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pinjamip — Katalog & Peminjaman Inventaris LDK IMIP</title>
+    <link rel="icon" href="icons/icon-192.png" type="image/png">
+    <meta name="theme-color" content="#FAF5EF">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Pinjamip">
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS & SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style type="text/tailwindcss">
+        @custom-variant dark (&:where(.dark-mode, .dark, .dark-mode *, .dark *));
+    </style>
+    <style>
+
+        :root {
+            --bg-main: #FAF5EF;              /* Warm Cream */
+            --bg-card: #FFFFFF;              /* Crisp White */
+            --border-card: rgba(254, 215, 170, 0.85); /* Warm Orange-Peach */
+            --border-muted: #FED7AA;
+            
+            --text-heading: #0F172A;         /* Slate 900 */
+            --text-body: #1E293B;            /* Slate 800 */
+            --text-muted: #64748B;           /* Slate 500 */
+
+            --accent: #FF7300;               /* Official Cabinet Orange */
+            --accent-hover: #EA580C;
+            --bg-pill: #FFF7ED;
+            --shadow-card: 0 8px 24px -6px rgba(255, 115, 0, 0.10);
+        }
+
+        html.dark-mode {
+            --bg-main: #080C14;
+            --bg-card: #111827;
+            --border-card: rgba(255, 255, 255, 0.1);
+            --border-muted: rgba(255, 255, 255, 0.08);
+            
+            --text-heading: #F8FAFC;
+            --text-body: #E2E8F0;
+            --text-muted: #94A3B8;
+
+            --accent: #FF7300;
+            --accent-hover: #FFA500;
+            --bg-pill: rgba(30, 41, 59, 0.7);
+            --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        body, input, button, select, textarea {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-body);
+            min-height: 100vh;
+            transition: background-color 0.25s ease, color 0.25s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, h3, .font-outfit {
+            font-family: 'Outfit', sans-serif !important;
+        }
+
+        /* Protect Font Awesome Icons */
+        i.fa-solid, i.fa-regular, i.fa-brands, .fa, .fa-solid, .fa-brands, [class*="fa-"] {
+            font-family: var(--fa-style-family, "Font Awesome 6 Free") !important;
+        }
+        i.fa-brands, .fa-brands {
+            font-family: "Font Awesome 6 Brands" !important;
+        }
+
+        .ui-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            box-shadow: var(--shadow-card);
+        }
+
+        .ui-heading { color: var(--text-heading) !important; }
+        .ui-body { color: var(--text-body) !important; }
+        .ui-muted { color: var(--text-muted) !important; }
+        .ui-pill { background: var(--bg-pill); border: 1px solid var(--border-muted); }
+
+        .btn-kabinet {
+            background-color: #FF7300;
+            color: #FFFFFF;
+            transition: all 0.2s ease;
+        }
+        .btn-kabinet:hover {
+            background-color: #EA580C;
+            box-shadow: 0 6px 20px -2px rgba(255, 115, 0, 0.4);
+        }
+
+        .modal-backdrop {
+            background-color: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="selection:bg-orange-500 selection:text-white min-h-screen flex flex-col justify-between">
+
+    <!-- TOP NAVBAR -->
+    <header class="sticky top-2 z-40 w-full px-2.5 sm:px-6 mb-2">
+        <div class="max-w-6xl mx-auto ui-card rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between transition-all">
+            <!-- Brand Pinjamip -->
+            <a href="index.html" class="flex items-center gap-2 sm:gap-3">
+                <img src="IMIP.png" alt="IMIP Logo" class="h-7 sm:h-8 w-auto object-contain drop-shadow" onerror="this.src='icons/icon-192.png'">
+                <span class="font-outfit font-extrabold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-[#FF7300] to-[#FFA500] bg-clip-text text-transparent">Pinjamip</span>
+            </a>
+
+            <!-- Right Actions: Theme Toggle & Cart Button -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+                <button onclick="toggleTheme()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl ui-pill flex items-center justify-center ui-body hover:text-[#FF7300] transition-all" title="Ubah Mode Tampilan">
+                    <i id="theme-icon" class="fa-solid fa-moon text-xs sm:text-sm"></i>
+                </button>
+
+                <!-- Keranjang Button -->
+                <button onclick="bukaModalKeranjang()" class="relative px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl btn-kabinet text-xs font-bold flex items-center gap-1.5 sm:gap-2 shadow-md">
+                    <i class="fa-solid fa-cart-shopping text-xs"></i>
+                    <span class="hidden sm:inline">Keranjang</span>
+                    <span id="cart-badge-count" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white text-[#FF7300] text-[10px] sm:text-[11px] font-black flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-6xl mx-auto w-full px-3 sm:px-6 pt-1 space-y-3 sm:space-y-4 flex-1">
+
+        <!-- Header Katalog -->
+        <div class="flex items-center justify-between gap-2 pt-1 pb-1">
+            <h1 class="text-xl sm:text-2xl font-black font-outfit ui-heading tracking-tight whitespace-nowrap">
+                Katalog Inventaris
+            </h1>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <a href="panduan.html" class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl ui-pill text-xs font-bold ui-heading hover:text-[#FF7300] flex items-center gap-1.5 shadow-xs transition-all whitespace-nowrap" title="Panduan Alur Peminjaman">
+                    <i class="fa-solid fa-compass text-[#FF7300]"></i> <span>Panduan</span>
+                </a>
+                <a href="status.html" class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl ui-pill text-xs font-bold ui-heading hover:text-[#FF7300] flex items-center gap-1.5 shadow-xs transition-all whitespace-nowrap" title="Lacak Pengajuan">
+                    <i class="fa-solid fa-clock-rotate-left text-[#FF7300]"></i> <span>Lacak Status</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Search & Dynamic Category Filters -->
+        <div class="space-y-2.5">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-orange-500/70 text-sm"></i>
+                <input type="text" id="katalog-search" oninput="renderKatalog()" placeholder="Cari nama barang (Proyektor, Mic, Speaker)..." 
+                       class="w-full pl-9 pr-9 py-2 sm:py-2.5 rounded-xl ui-card text-xs sm:text-sm ui-heading placeholder:text-gray-400 focus:outline-none focus:border-[#FF7300] focus:ring-1 focus:ring-[#FF7300] transition-all">
+                <div id="katalog-sync-indicator" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-[#FF7300] pointer-events-none" title="Menyinkronkan stok...">
+                    <i id="katalog-sync-icon" class="fa-solid fa-arrows-rotate fa-spin"></i>
+                </div>
+            </div>
+
+            <!-- Dynamic Category Pills (Only Shows Existing Categories) -->
+            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 no-scrollbar text-xs font-semibold" id="category-pills">
+                <!-- Dynamically populated based on active inventory -->
+            </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="katalog-loading" class="text-center py-8 hidden">
+            <i class="fa-solid fa-circle-notch fa-spin text-2xl text-orange-500"></i>
+            <p class="text-xs ui-muted mt-2">Memuat daftar barang...</p>
+        </div>
+
+        <!-- Grid Barang: 2 Kolom di Mobile, 3 Kolom di Layar Lebar (Proporsional & Rapi) -->
+        <div id="katalog-grid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4.5">
+            <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="katalog-empty" class="hidden text-center py-12 ui-card rounded-2xl">
+            <i class="fa-solid fa-box-open text-3xl ui-muted mb-2"></i>
+            <h3 class="text-sm font-bold ui-heading">Barang tidak ditemukan</h3>
+            <p class="text-xs ui-muted mt-1">Coba kata kunci pencarian atau kategori lain.</p>
+        </div>
+
+    </main>
+
+    <!-- FLOATING CART BAR (MOBILE/BOTTOM QUICK ACCESS) -->
+    <div id="floating-cart-bar" class="fixed bottom-3 sm:bottom-4 left-2.5 right-2.5 sm:left-4 sm:right-4 z-30 max-w-lg mx-auto ui-card p-2.5 sm:p-3 rounded-2xl border border-orange-300 dark:border-white/10 shadow-2xl flex items-center justify-between hidden">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-orange-500/10 text-[#FF7300] flex items-center justify-center font-bold text-sm">
+                <i class="fa-solid fa-cart-shopping"></i>
+            </div>
+            <div>
+                <p id="floating-cart-summary" class="text-xs font-bold ui-heading">0 Barang Dipilih</p>
+                <p class="text-[10px] sm:text-[11px] ui-muted">Siap diajukan sekaligus</p>
+            </div>
+        </div>
+        <button onclick="bukaModalKeranjang()" class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl btn-kabinet text-xs font-bold shadow-md">
+            Lihat Keranjang
+        </button>
+    </div>
+
+    <!-- FOOTER (Sticky di bagian bawah layar) -->
+    <footer id="main-footer" class="w-full max-w-6xl mx-auto px-4 py-5 mt-auto border-t border-orange-200/60 dark:border-gray-800 text-center text-xs ui-muted flex flex-col sm:flex-row items-center justify-between gap-3 transition-all">
+        <p>© 2026 Pinjamip — LDK IMIP</p>
+        <div class="flex items-center gap-4">
+            <a href="panduan.html" class="hover:text-[#FF7300] font-medium transition-all">
+                <i class="fa-solid fa-compass mr-1 text-[#FF7300]"></i> Panduan
+            </a>
+            <span class="text-gray-300 dark:text-gray-700">|</span>
+            <a href="status.html" class="hover:text-[#FF7300] font-medium transition-all">
+                <i class="fa-solid fa-magnifying-glass mr-1 text-[#FF7300]"></i> Cek Status
+            </a>
+        </div>
+    </footer>
+
+
+    <!-- ============================================================== -->
+    <!-- MODAL 1: DETAIL BARANG -->
+    <!-- ============================================================== -->
+    <div id="modal-detail" class="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 modal-backdrop hidden">
+        <div class="ui-card w-full max-w-md rounded-2xl overflow-hidden border border-orange-300 dark:border-white/10 space-y-3 sm:space-y-4">
+            <div class="relative h-48 sm:h-56 bg-gray-200 dark:bg-gray-800">
+                <img id="detail-foto" src="" class="w-full h-full object-cover">
+                <button onclick="tutupModal('modal-detail')" class="absolute top-3 right-3 bg-black/60 hover:bg-black text-white w-8 h-8 rounded-full flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <span id="detail-badge-stok" class="absolute bottom-3 left-3 px-3 py-1 rounded-lg text-xs font-bold uppercase backdrop-blur-md"></span>
+            </div>
+            <div class="p-4 sm:p-5 pt-0 space-y-2.5 sm:space-y-3">
+                <span id="detail-kategori" class="text-xs font-bold text-[#FF7300] uppercase"></span>
+                <h3 id="detail-nama" class="font-outfit font-extrabold text-lg sm:text-xl ui-heading leading-snug"></h3>
+                <p id="detail-deskripsi" class="text-xs ui-body leading-relaxed"></p>
+                <div class="p-2.5 sm:p-3 rounded-xl ui-pill text-xs space-y-1">
+                    <p class="ui-heading font-semibold"><i class="fa-solid fa-circle-check text-[#FF7300] mr-1"></i> Kondisi: <span id="detail-kondisi" class="font-normal ui-body"></span></p>
+                    <p class="ui-heading font-semibold"><i class="fa-solid fa-boxes-stacked text-[#FF7300] mr-1"></i> Total Inventaris: <span id="detail-total-stok" class="font-normal ui-body"></span> unit</p>
+                </div>
+                <div class="pt-1 sm:pt-2">
+                    <button id="detail-btn-cart" class="w-full py-2.5 rounded-xl btn-kabinet font-bold text-xs flex items-center justify-center gap-2 shadow-md">
+                        <i class="fa-solid fa-cart-plus"></i> Tambah ke Keranjang
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ============================================================== -->
+    <!-- MODAL 2: KERANJANG PEMINJAMAN (MULTI-ITEM) -->
+    <!-- ============================================================== -->
+    <div id="modal-keranjang" class="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 modal-backdrop hidden">
+        <div class="ui-card w-full max-w-lg rounded-2xl p-4 sm:p-6 space-y-3.5 sm:space-y-4 max-h-[92vh] overflow-y-auto border border-orange-300 dark:border-white/10">
+            <div class="flex items-center justify-between border-b border-orange-200 dark:border-gray-800 pb-2.5 sm:pb-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-cart-shopping text-[#FF7300] text-base sm:text-lg"></i>
+                    <h3 class="font-outfit font-bold text-base sm:text-lg ui-heading">Keranjang Peminjaman</h3>
+                </div>
+                <button onclick="tutupModal('modal-keranjang')" class="ui-muted hover:text-gray-900 dark:hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- List Item di Keranjang -->
+            <div id="cart-items-container" class="space-y-2.5">
+                <!-- Dynamically populated -->
+            </div>
+
+            <!-- Empty cart state -->
+            <div id="cart-empty-state" class="py-8 sm:py-10 text-center space-y-2 hidden">
+                <i class="fa-solid fa-basket-shopping text-3xl sm:text-4xl ui-muted"></i>
+                <p class="text-xs sm:text-sm font-bold ui-heading">Keranjang Masih Kosong</p>
+                <p class="text-[11px] sm:text-xs ui-muted">Pilih perlengkapan dari katalog untuk menambahkan ke keranjang.</p>
+            </div>
+
+            <!-- Action buttons responsive -->
+            <div id="cart-action-container" class="pt-3 border-t border-orange-200 dark:border-gray-800 space-y-2.5">
+                <!-- Primary Action: Lanjut ke Formulir -->
+                <button onclick="lanjutKeFormPengajuan()" class="w-full py-2.5 sm:py-3 rounded-xl btn-kabinet text-xs sm:text-sm font-bold shadow-md flex items-center justify-center gap-2">
+                    <span>Lanjut ke Formulir Pengajuan</span> <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+                <!-- Secondary Actions: Tambah Barang Lain & Kosongkan -->
+                <div class="flex items-center justify-between gap-2">
+                    <button onclick="kosongkanKeranjang()" class="text-xs text-rose-500 hover:underline font-semibold flex items-center gap-1.5 py-1 px-1.5">
+                        <i class="fa-solid fa-trash text-xs"></i> Kosongkan Keranjang
+                    </button>
+                    <button onclick="tutupModal('modal-keranjang')" class="px-3.5 py-2 rounded-xl ui-pill text-xs font-semibold ui-body hover:text-[#FF7300] transition-all">
+                        + Tambah Barang Lain
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ============================================================== -->
+    <!-- MODAL 3: FORMULIR PENGAJUAN LENGKAP (PRD SECTION 5) -->
+    <!-- ============================================================== -->
+    <div id="modal-form-pengajuan" class="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 modal-backdrop hidden">
+        <div class="ui-card w-full max-w-xl rounded-2xl p-4 sm:p-6 space-y-3.5 sm:space-y-4 max-h-[92vh] overflow-y-auto border border-orange-300 dark:border-white/10">
+            <div class="flex items-center justify-between border-b border-orange-200 dark:border-gray-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-file-signature text-[#FF7300]"></i>
+                    <h3 class="font-outfit font-bold text-lg ui-heading">Formulir Pengajuan Peminjaman</h3>
+                </div>
+                <button onclick="tutupModal('modal-form-pengajuan')" class="ui-muted hover:text-gray-900 dark:hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Ringkasan Barang yang Dipinjam -->
+            <div class="ui-pill p-3.5 rounded-xl space-y-2">
+                <span class="text-[11px] font-bold text-[#FF7300] uppercase tracking-wider block">Ringkasan Barang Dipilih:</span>
+                <div id="form-summary-items" class="space-y-1 text-xs">
+                    <!-- populated dynamically -->
+                </div>
+            </div>
+
+            <form id="form-pengajuan-pinjam" onsubmit="submitFormPengajuan(event)" class="space-y-3.5 text-xs sm:text-sm">
+                <!-- Data Peminjam -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block ui-heading font-semibold mb-1">Nama Lengkap Peminjam <span class="text-rose-500">*</span></label>
+                        <input type="text" id="pjm-nama" required placeholder="Nama pemohon"
+                               class="w-full px-3.5 py-2.5 rounded-xl ui-card ui-heading focus:outline-none focus:border-[#FF7300]">
+                    </div>
+                    <div>
+                        <label class="block ui-heading font-semibold mb-1">Nomor WhatsApp Aktif <span class="text-rose-500">*</span></label>
+                        <input type="tel" id="pjm-wa" required placeholder="Contoh: 081234567890"
+                               class="w-full px-3.5 py-2.5 rounded-xl ui-card ui-heading focus:outline-none focus:border-[#FF7300]">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block ui-heading font-semibold mb-1">Asal Organisasi / Delegasi <span class="text-rose-500">*</span></label>
+                        <input type="text" id="pjm-organisasi" required placeholder="Contoh: BEM / UKM Musik / Panitia ..."
+                               class="w-full px-3.5 py-2.5 rounded-xl ui-card ui-heading focus:outline-none focus:border-[#FF7300]">
+                    </div>
+                    <div>
+                        <label class="block ui-heading font-semibold mb-1">Kategori Peminjam <span class="text-rose-500">*</span></label>
+                        <select id="pjm-kategori" class="w-full px-3.5 py-2.5 rounded-xl ui-card ui-heading font-semibold focus:outline-none focus:border-[#FF7300]">
+                            <option value="Kampus">Kampus (Internal Kampus)</option>
+                            <option value="Eksternal">Eksternal (Luar Kampus / Umum)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block ui-heading font-semibold mb-1">Nama Ketua Pelaksana Kegiatan <span class="text-rose-500">*</span></label>
+                    <input type="text" id="pjm-pj" required placeholder="Nama lengkap ketua pelaksana kegiatan"
+                           class="w-full px-3.5 py-2.5 rounded-xl ui-card ui-heading focus:outline-none focus:border-[#FF7300]">
+                </div>
+
+                <!-- Tanggal & Keperluan -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block ui-heading font-semibold mb-1">Tanggal Pengambilan <span class="text-rose-500">*</span></label>
+                        <input type="date" id="pjm-tgl-ambil" required
+                               class="w-full px-3.5 py-2.5 rounded-xl ui-card ui-heading focus:outline-none focus:border-[#FF7300]">
+                        <p class="text-[10.5px] text-[#FF7300] font-semibold mt-1 flex items-center gap-1">
+                            <i class="fa-solid fa-clock"></i> Jeda minimal 3 hari (H-3 sebelum pengambilan)
+                        </p>
+                    </div>
+                    <div>
+                        <label class="block ui-heading font-semibold mb-1">Tanggal Pengembalian <span class="text-rose-500">*</span></label>
+                        <input type="date" id="pjm-tgl-kembali" required
+                               class="w-full px-3.5 py-2.5 rounded-xl ui-card ui-heading focus:outline-none focus:border-[#FF7300]">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block ui-heading font-semibold mb-1">Tujuan / Keperluan Peminjaman <span class="text-rose-500">*</span></label>
+                    <textarea id="pjm-tujuan" rows="2" required placeholder="Sebutkan nama kegiatan dan peruntukan barang..."
+                              class="w-full px-3.5 py-2.5 rounded-xl ui-card ui-heading focus:outline-none focus:border-[#FF7300]"></textarea>
+                </div>
+
+                <div>
+                    <label class="block ui-heading font-semibold mb-1">Tempat / Lokasi Kegiatan <span class="text-rose-500">*</span></label>
+                    <input type="text" id="pjm-tempat" required placeholder="Contoh: Hall Gedung E, Pusgiwa Lantai 2, Gedung B Aula..."
+                           class="w-full px-3.5 py-2.5 rounded-xl ui-card ui-heading focus:outline-none focus:border-[#FF7300]">
+                </div>
+
+                <div>
+                    <label class="block ui-heading font-semibold mb-1">Catatan Tambahan <span class="ui-muted font-normal text-xs">(Opsional)</span></label>
+                    <input type="text" id="pjm-catatan" placeholder="Kebutuhan khusus atau catatan lain..."
+                           class="w-full px-3.5 py-2.5 rounded-xl ui-card ui-heading focus:outline-none focus:border-[#FF7300]">
+                </div>
+
+                <!-- Info Ketentuan Singkat -->
+                <div class="p-3 rounded-xl bg-orange-500/10 border border-orange-500/20 text-[11px] ui-body leading-relaxed">
+                    <p><i class="fa-solid fa-circle-info text-[#FF7300] mr-1"></i> <strong>Ketentuan Waktu:</strong> Pengajuan wajib memiliki jeda minimal 3 hari (H-3) sebelum tanggal pengambilan untuk persiapan barang. Pengajuan ini tidak langsung mengurangi stok. Admin Inventaris akan memverifikasi ketersediaan barang dan menghubungi Anda melalui WhatsApp beserta Surat Perjanjian Peminjaman.</p>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="tutupModal('modal-form-pengajuan')" class="px-4 py-2.5 rounded-xl ui-pill ui-body font-semibold">Batal</button>
+                    <button type="submit" id="btn-submit-pengajuan" class="px-5 py-2.5 rounded-xl btn-kabinet font-bold flex items-center gap-2 shadow-md">
+                        <i class="fa-solid fa-paper-plane"></i> Kirim Pengajuan Sekarang
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ============================================================== -->
+    <!-- JAVASCRIPT LOGIKA UTAMA KATALOG & KERANJANG -->
+    <!-- ============================================================== -->
+    <script src="demo-data.js"></script>
+    <script>
+        const DEFAULT_API_URL = "";
+        const STORAGE_KEY_API   = "PINJAM_IMIP_API_URL";
+        const STORAGE_KEY_CART  = "PINJAM_IMIP_CART";
+        const STORAGE_KEY_LOCAL = window.PINJAM_DEMO_STORAGE_KEY || "PINJAM_IMIP_DEMO_DB_V1";
+
+        let currentCategory = "Semua";
+        let cart = []; // Array of { id_barang, nama_barang, foto_url, kategori, kondisi, jumlah, max_stok }
+
+        let localDB = {
+            barang: [
+                {
+                    id_barang: "BRG-001",
+                    nama_barang: "Proyektor Epson EB-E500",
+                    kategori: "Elektronik",
+                    deskripsi: "Proyektor HDMI/VGA 3300 Lumens untuk kajian & presentasi besar.",
+                    foto_url: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=600",
+                    stok_total: 2,
+                    stok_tersedia: 2,
+                    kondisi: "Bagus / Prima",
+                    status: "Tersedia"
+                },
+                {
+                    id_barang: "BRG-002",
+                    nama_barang: "Wireless Mic Clip-On (2 Transmitter)",
+                    kategori: "Audio & Sound",
+                    deskripsi: "Mic wireless clip-on jack 3.5mm & Type-C untuk kajian dan live streaming.",
+                    foto_url: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=600",
+                    stok_total: 3,
+                    stok_tersedia: 3,
+                    kondisi: "Bagus / Prima",
+                    status: "Tersedia"
+                },
+                {
+                    id_barang: "BRG-003",
+                    nama_barang: "Kabel Rol 15 Meter (4 Stop Kontak)",
+                    kategori: "Kelistrikan",
+                    deskripsi: "Kabel sambung tebal kualitas SNI aman untuk beban audio dan proyektor.",
+                    foto_url: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600",
+                    stok_total: 4,
+                    stok_tersedia: 3,
+                    kondisi: "Bagus / Prima",
+                    status: "Tersedia"
+                },
+                {
+                    id_barang: "BRG-004",
+                    nama_barang: "Standing Banner Aluminium Portable",
+                    kategori: "Dekorasi & Logistik",
+                    deskripsi: "Roll-up standing banner kokoh untuk penunjuk arah dan backdrop mini.",
+                    foto_url: "https://images.unsplash.com/photo-1542744095-fcf48d80b0fd?w=600",
+                    stok_total: 2,
+                    stok_tersedia: 2,
+                    kondisi: "Bagus / Prima",
+                    status: "Tersedia"
+                }
+            ],
+            peminjaman: []
+        };
+
+        // Load demo memory (100% client-side)
+        try {
+            if (typeof window.getPinjamDemoDB === 'function') {
+                const seeded = window.getPinjamDemoDB();
+                if (seeded && Array.isArray(seeded.barang)) localDB.barang = seeded.barang;
+                if (seeded && Array.isArray(seeded.peminjaman)) localDB.peminjaman = seeded.peminjaman;
+            }
+            const savedCart = localStorage.getItem(STORAGE_KEY_CART);
+            if (savedCart) cart = JSON.parse(savedCart);
+        } catch(e) {}
+
+        function saveLocalDB() {
+            localStorage.setItem(STORAGE_KEY_LOCAL, JSON.stringify(localDB));
+        }
+
+        function saveCart() {
+            localStorage.setItem(STORAGE_KEY_CART, JSON.stringify(cart));
+            updateCartBadge();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            updateCartBadge();
+            refreshKatalogOnline();
+        });
+
+        function initTheme() {
+            const isDark = localStorage.getItem('theme') === 'dark';
+            if (isDark) {
+                document.documentElement.classList.add('dark-mode', 'dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun text-sm text-amber-400';
+            } else {
+                document.documentElement.classList.remove('dark-mode', 'dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-moon text-sm';
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark-mode')) {
+                html.classList.remove('dark-mode', 'dark');
+                localStorage.setItem('theme', 'light');
+                icon.className = 'fa-solid fa-moon text-sm';
+            } else {
+                html.classList.add('dark-mode', 'dark');
+                localStorage.setItem('theme', 'dark');
+                icon.className = 'fa-solid fa-sun text-sm text-amber-400';
+            }
+        }
+
+        function getApiUrl() {
+            return "";
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function escapeJsStr(str) {
+            if (str === null || str === undefined) return "";
+            return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+        }
+
+        function setKatalogSyncStatus(state) {
+            const ind = document.getElementById('katalog-sync-indicator');
+            const icon = document.getElementById('katalog-sync-icon');
+            if (!ind || !icon) return;
+
+            if (state === 'loading') {
+                ind.classList.remove('hidden');
+                icon.className = "fa-solid fa-arrows-rotate fa-spin text-xs text-[#FF7300]";
+            } else if (state === 'success') {
+                icon.className = "fa-solid fa-circle-check text-xs text-emerald-500";
+                setTimeout(() => {
+                    ind.classList.add('hidden');
+                }, 1000);
+            } else {
+                ind.classList.add('hidden');
+            }
+        }
+
+        function renderKatalogSkeleton(count = 4) {
+            const grid = document.getElementById('katalog-grid');
+            if (!grid) return;
+            let html = '';
+            for (let i = 0; i < count; i++) {
+                html += `
+                    <div class="ui-card rounded-2xl overflow-hidden flex flex-col justify-between border border-orange-200/40 dark:border-white/5 animate-pulse shadow-xs">
+                        <div class="relative h-28 sm:h-44 w-full bg-slate-200/70 dark:bg-gray-800">
+                            <div class="absolute top-1.5 left-1.5 h-4 w-12 bg-orange-200/70 dark:bg-gray-700 rounded-md"></div>
+                        </div>
+                        <div class="p-2.5 sm:p-3.5 space-y-2 flex-1 flex flex-col justify-between">
+                            <div class="space-y-1.5">
+                                <div class="h-3.5 bg-slate-200/90 dark:bg-gray-700/80 rounded w-3/4"></div>
+                                <div class="h-2.5 bg-slate-200/50 dark:bg-gray-800 rounded w-1/2"></div>
+                            </div>
+                            <div class="pt-2">
+                                <div class="h-7 sm:h-8 bg-orange-100/70 dark:bg-gray-800/80 rounded-xl w-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            grid.innerHTML = html;
+        }
+
+        async function refreshKatalogOnline() {
+            // Jika ada cache lokal, tampilkan segera agar instan tanpa blank
+            if (localDB.barang && localDB.barang.length > 0) {
+                renderKatalog();
+            } else {
+                renderKatalogSkeleton(4);
+            }
+
+            const apiUrl = getApiUrl();
+            if (!apiUrl) return;
+
+            setKatalogSyncStatus('loading', 'Menyinkronkan stok...');
+            try {
+                const res = await fetch(`${apiUrl}?action=get_katalog`);
+                const json = await res.json();
+                if (json.success && json.barang) {
+                    localDB.barang = json.barang;
+                    if (Array.isArray(json.jadwal_aktif)) {
+                        localDB.peminjaman = json.jadwal_aktif;
+                    }
+                    if (json.public_settings) {
+                        try {
+                            const existing = JSON.parse(localStorage.getItem("PINJAM_IMIP_SETTINGS") || "{}");
+                            localStorage.setItem("PINJAM_IMIP_SETTINGS", JSON.stringify({ ...existing, ...json.public_settings }));
+                        } catch(e) {}
+                    }
+                    // Sinkronkan batas stok barang di keranjang dengan stok terbaru server
+                    cart.forEach(c => {
+                        const freshB = localDB.barang.find(b => String(b.id_barang) === String(c.id_barang));
+                        if (freshB) {
+                            const av = parseInt(freshB.stok_tersedia, 10) || 0;
+                            c.max_stok = av;
+                            if (av > 0 && c.jumlah > av) c.jumlah = av;
+                        }
+                    });
+                    saveCart();
+                    saveLocalDB();
+                    setKatalogSyncStatus('success', 'Katalog terupdate');
+                } else {
+                    setKatalogSyncStatus('idle');
+                }
+            } catch(e) {
+                setKatalogSyncStatus('idle');
+            }
+            renderKatalog();
+        }
+
+        function renderCategoryPills() {
+            const pillsContainer = document.getElementById('category-pills');
+            if (!pillsContainer) return;
+
+            const activeItems = localDB.barang.filter(b => b.status !== "Diarsipkan");
+            const catCount = {};
+            activeItems.forEach(b => {
+                const c = (b.kategori || "Lainnya").trim();
+                catCount[c] = (catCount[c] || 0) + 1;
+            });
+
+            const uniqueCats = Object.keys(catCount);
+
+            if (currentCategory !== "Semua" && !uniqueCats.includes(currentCategory)) {
+                currentCategory = "Semua";
+            }
+
+            if (uniqueCats.length === 0) {
+                pillsContainer.classList.add('hidden');
+                return;
+            }
+            pillsContainer.classList.remove('hidden');
+
+            let html = `
+                <button onclick="setCategoryFilter('Semua')" class="cat-pill px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl whitespace-nowrap text-xs font-bold transition-all ${currentCategory === 'Semua' ? 'btn-kabinet shadow-sm' : 'ui-pill ui-body hover:text-[#FF7300]'}" data-cat="Semua">
+                    Semua (${activeItems.length})
+                </button>
+            `;
+
+            uniqueCats.forEach(cat => {
+                const isSelected = currentCategory === cat;
+                const safeCat = escapeJsStr(cat);
+                const safeCatHtml = escapeHtml(cat);
+                html += `
+                    <button onclick="setCategoryFilter('${safeCat}')" class="cat-pill px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl whitespace-nowrap text-xs font-bold transition-all ${isSelected ? 'btn-kabinet shadow-sm' : 'ui-pill ui-body hover:text-[#FF7300]'}" data-cat="${safeCatHtml}">
+                        ${safeCatHtml} (${catCount[cat]})
+                    </button>
+                `;
+            });
+
+            pillsContainer.innerHTML = html;
+        }
+
+        function setCategoryFilter(cat) {
+            currentCategory = cat;
+            renderCategoryPills();
+            renderKatalog();
+        }
+
+        function renderKatalog() {
+            renderCategoryPills();
+            const query = (document.getElementById('katalog-search')?.value || "").toLowerCase().trim();
+            const grid = document.getElementById('katalog-grid');
+            const empty = document.getElementById('katalog-empty');
+            if (!grid) return;
+
+            const filtered = localDB.barang.filter(item => {
+                if (item.status === "Diarsipkan") return false;
+                const matchCat = (currentCategory === "Semua") || (item.kategori === currentCategory);
+                const matchQuery = (item.nama_barang || "").toLowerCase().includes(query) || 
+                                   (item.deskripsi || "").toLowerCase().includes(query);
+                return matchCat && matchQuery;
+            });
+
+            grid.innerHTML = "";
+            if (filtered.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            filtered.forEach(item => {
+                const tersedia = parseInt(item.stok_tersedia, 10) || 0;
+                let statusLabel = "Tersedia";
+                let statusBadgeClass = "bg-[#FF7300] text-white";
+
+                if (tersedia <= 0) {
+                    statusLabel = "Habis";
+                    statusBadgeClass = "bg-rose-600 text-white";
+                } else if (tersedia === 1) {
+                    statusLabel = "Sisa 1";
+                    statusBadgeClass = "bg-amber-500 text-white";
+                } else {
+                    statusLabel = `Stok: ${tersedia}`;
+                    statusBadgeClass = "bg-[#FF7300] text-white";
+                }
+
+                const safeIdJs = escapeJsStr(item.id_barang);
+                const safeNama = escapeHtml(item.nama_barang);
+                const safeKat = escapeHtml(item.kategori || 'Inventaris');
+                const safeDesk = escapeHtml(item.deskripsi || 'Perlengkapan inventaris IMIP');
+                const safeKondisi = escapeHtml(item.kondisi || 'Bagus');
+                const safeFoto = escapeHtml(item.foto_url || 'IMIP.png');
+
+                const card = document.createElement('div');
+                card.className = "ui-card rounded-2xl overflow-hidden flex flex-col justify-between hover:border-orange-400 transition-all duration-300 shadow-xs";
+                card.innerHTML = `
+                    <div class="cursor-pointer flex-1 flex flex-col" onclick="bukaModalDetail('${safeIdJs}')">
+                        <div class="relative h-28 sm:h-44 w-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
+                            <img src="${safeFoto}" alt="${safeNama}" 
+                                 class="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                                 onerror="this.src='IMIP.png'">
+                            <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold uppercase backdrop-blur-md ${statusBadgeClass} shadow-xs">
+                                ${statusLabel}
+                            </span>
+                        </div>
+
+                        <div class="p-2.5 sm:p-3.5 space-y-1 flex-1 flex flex-col justify-between">
+                            <div>
+                                <span class="text-[9px] sm:text-[10px] font-bold text-[#FF7300] uppercase tracking-wide block truncate">${safeKat}</span>
+                                <h3 class="font-outfit font-extrabold text-xs sm:text-base ui-heading leading-snug line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem]" title="${safeNama}">
+                                    ${safeNama}
+                                </h3>
+                                <p class="text-[10.5px] sm:text-xs ui-muted leading-relaxed line-clamp-1 mt-0.5">
+                                    ${safeDesk}
+                                </p>
+                            </div>
+
+                            <div class="pt-1.5 border-t border-orange-100 dark:border-gray-800/80 flex items-center justify-between text-[10px] sm:text-xs">
+                                <span class="font-semibold text-emerald-600 dark:text-emerald-400 truncate">
+                                    <i class="fa-solid fa-circle-check text-[9px] mr-0.5"></i>${safeKondisi}
+                                </span>
+                                <span class="ui-muted font-medium whitespace-nowrap">
+                                    Tot: ${parseInt(item.stok_total, 10) || 1}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-2.5 sm:p-3.5 pt-0">
+                        <button onclick="tambahKeKeranjang('${safeIdJs}')" ${tersedia <= 0 ? 'disabled' : ''} 
+                                class="w-full py-1.5 sm:py-2.5 rounded-xl font-bold text-[11px] sm:text-xs transition-all flex items-center justify-center gap-1.5 ${tersedia > 0 ? 'btn-kabinet shadow-sm' : 'bg-gray-300 dark:bg-gray-800 text-gray-500 cursor-not-allowed'}">
+                            <i class="fa-solid fa-cart-plus text-[11px]"></i>
+                            <span>${tersedia > 0 ? '+ Keranjang' : 'Habis'}</span>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // MODAL DETAIL BARANG
+        // ==========================================
+        function bukaModalDetail(idBarang) {
+            const item = localDB.barang.find(b => String(b.id_barang) === String(idBarang));
+            if (!item) return;
+
+            document.getElementById('detail-foto').src = item.foto_url || 'IMIP.png';
+            document.getElementById('detail-nama').innerText = item.nama_barang;
+            document.getElementById('detail-kategori').innerText = item.kategori;
+            document.getElementById('detail-deskripsi').innerText = item.deskripsi || 'Tidak ada deskripsi tambahan.';
+            document.getElementById('detail-kondisi').innerText = item.kondisi || 'Bagus / Prima';
+            document.getElementById('detail-total-stok').innerText = item.stok_total || 1;
+
+            const tersedia = parseInt(item.stok_tersedia, 10) || 0;
+            const badge = document.getElementById('detail-badge-stok');
+            const btnCart = document.getElementById('detail-btn-cart');
+
+            if (tersedia <= 0) {
+                badge.innerText = "Sedang tidak tersedia";
+                badge.className = "absolute bottom-3 left-3 px-3 py-1 rounded-lg text-xs font-bold uppercase bg-rose-600 text-white";
+                btnCart.disabled = true;
+                btnCart.className = "w-full py-2.5 rounded-xl bg-gray-300 dark:bg-gray-800 text-gray-500 font-bold text-xs cursor-not-allowed";
+                btnCart.innerText = "Stok Sedang Habis";
+            } else {
+                badge.innerText = `Tersedia: ${tersedia} Unit`;
+                badge.className = "absolute bottom-3 left-3 px-3 py-1 rounded-lg text-xs font-bold uppercase bg-[#FF7300] text-white";
+                btnCart.disabled = false;
+                btnCart.className = "w-full py-2.5 rounded-xl btn-kabinet font-bold text-xs flex items-center justify-center gap-2 shadow-md";
+                btnCart.innerHTML = `<i class="fa-solid fa-cart-plus"></i> Tambah ke Keranjang`;
+                btnCart.onclick = () => {
+                    tutupModal('modal-detail');
+                    tambahKeKeranjang(item.id_barang);
+                };
+            }
+
+            bukaModal('modal-detail');
+        }
+
+        // ==========================================
+        // LOGIKA KERANJANG (MULTI-ITEM CART)
+        // ==========================================
+        function tambahKeKeranjang(idBarang) {
+            const item = localDB.barang.find(b => String(b.id_barang) === String(idBarang));
+            if (!item) return;
+
+            const tersedia = parseInt(item.stok_tersedia, 10) || 0;
+            if (tersedia <= 0) {
+                Swal.fire({ icon: 'warning', title: 'Stok Habis', text: 'Barang ini sedang tidak tersedia.', timer: 1500, showConfirmButton: false });
+                return;
+            }
+
+            const existing = cart.find(c => String(c.id_barang) === String(idBarang));
+            if (existing) {
+                if (existing.jumlah < tersedia) {
+                    existing.jumlah += 1;
+                    Swal.fire({ icon: 'success', title: 'Jumlah Ditambah', text: `${item.nama_barang} (${existing.jumlah} unit)`, timer: 1000, showConfirmButton: false });
+                } else {
+                    Swal.fire({ icon: 'info', title: 'Batas Stok Tercapai', text: `Maksimal unit tersedia saat ini adalah ${tersedia}.`, timer: 1500, showConfirmButton: false });
+                }
+            } else {
+                cart.push({
+                    id_barang: item.id_barang,
+                    nama_barang: item.nama_barang,
+                    foto_url: item.foto_url || 'IMIP.png',
+                    kategori: item.kategori,
+                    kondisi: item.kondisi || 'Bagus',
+                    jumlah: 1,
+                    max_stok: tersedia
+                });
+                Swal.fire({ icon: 'success', title: 'Masuk Keranjang!', text: item.nama_barang, timer: 1000, showConfirmButton: false });
+            }
+
+            saveCart();
+        }
+
+        function updateCartBadge() {
+            const totalQty = cart.reduce((acc, it) => acc + (it.jumlah || 1), 0);
+            const badge = document.getElementById('cart-badge-count');
+            if (badge) badge.innerText = totalQty;
+
+            const floating = document.getElementById('floating-cart-bar');
+            const floatingText = document.getElementById('floating-cart-summary');
+            const footerEl = document.getElementById('main-footer') || document.querySelector('footer');
+            if (totalQty > 0) {
+                if (floating) floating.classList.remove('hidden');
+                if (floatingText) floatingText.innerText = `${totalQty} Unit Barang Dipilih`;
+                if (footerEl) footerEl.classList.add('pb-24');
+            } else {
+                if (floating) floating.classList.add('hidden');
+                if (footerEl) footerEl.classList.remove('pb-24');
+            }
+        }
+
+        function bukaModalKeranjang() {
+            renderKeranjang();
+            bukaModal('modal-keranjang');
+        }
+
+        function renderKeranjang() {
+            const container = document.getElementById('cart-items-container');
+            const emptyState = document.getElementById('cart-empty-state');
+            const actionContainer = document.getElementById('cart-action-container');
+            if (!container) return;
+
+            container.innerHTML = "";
+            if (cart.length === 0) {
+                emptyState.classList.remove('hidden');
+                actionContainer.classList.add('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+            actionContainer.classList.remove('hidden');
+
+            cart.forEach((it, idx) => {
+                const safeFoto = escapeHtml(it.foto_url || 'IMIP.png');
+                const safeNama = escapeHtml(it.nama_barang);
+                const safeKat = escapeHtml(it.kategori || 'Umum');
+                const el = document.createElement('div');
+                el.className = "ui-pill p-3 sm:p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3";
+                el.innerHTML = `
+                    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                        <img src="${safeFoto}" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover flex-shrink-0 bg-gray-200 dark:bg-gray-800 border border-orange-200 dark:border-gray-700" onerror="this.src='IMIP.png'">
+                        <div class="min-w-0 flex-1">
+                            <h4 class="font-bold text-xs sm:text-sm ui-heading leading-tight truncate" title="${safeNama}">${safeNama}</h4>
+                            <p class="text-[11px] text-[#FF7300] font-semibold truncate">${safeKat}</p>
+                            <p class="text-[10px] ui-muted">Maksimal: ${parseInt(it.max_stok, 10) || 1} unit</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between sm:justify-end gap-2 pt-1.5 sm:pt-0 border-t border-orange-200/40 dark:border-gray-800 sm:border-0">
+                        <div class="flex items-center gap-1.5 bg-gray-100 dark:bg-gray-800/80 p-0.5 rounded-lg border border-orange-200/60 dark:border-gray-700">
+                            <button onclick="ubahJumlahItemKeranjang(${idx}, -1)" class="w-7 h-7 rounded-md bg-white dark:bg-gray-700 text-xs font-bold ui-heading hover:bg-[#FF7300] hover:text-white transition-all flex items-center justify-center shadow-xs">
+                                <i class="fa-solid fa-minus"></i>
+                            </button>
+                            <span class="w-7 text-center font-bold text-xs sm:text-sm ui-heading">${parseInt(it.jumlah, 10) || 1}</span>
+                            <button onclick="ubahJumlahItemKeranjang(${idx}, 1)" class="w-7 h-7 rounded-md bg-white dark:bg-gray-700 text-xs font-bold ui-heading hover:bg-[#FF7300] hover:text-white transition-all flex items-center justify-center shadow-xs">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                        <button onclick="hapusItemKeranjang(${idx})" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-500/10 transition-all flex items-center justify-center" title="Hapus Barang">
+                            <i class="fa-solid fa-trash text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        function ubahJumlahItemKeranjang(idx, delta) {
+            if (!cart[idx]) return;
+            const newQty = cart[idx].jumlah + delta;
+            if (newQty <= 0) {
+                hapusItemKeranjang(idx);
+                return;
+            }
+            if (newQty > cart[idx].max_stok) {
+                Swal.fire({ icon: 'info', title: 'Batas Stok', text: `Maksimal tersedia adalah ${cart[idx].max_stok} unit.`, timer: 1500, showConfirmButton: false });
+                return;
+            }
+            cart[idx].jumlah = newQty;
+            saveCart();
+            renderKeranjang();
+        }
+
+        function hapusItemKeranjang(idx) {
+            cart.splice(idx, 1);
+            saveCart();
+            renderKeranjang();
+        }
+
+        function kosongkanKeranjang() {
+            cart = [];
+            saveCart();
+            renderKeranjang();
+        }
+
+        // ==========================================
+        // FORM PENGAJUAN PINJAM
+        // ==========================================
+        function getMinTglAmbil(offsetDays = 3) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function lanjutKeFormPengajuan() {
+            if (cart.length === 0) {
+                Swal.fire({ icon: 'warning', title: 'Keranjang Kosong', text: 'Pilih minimal satu barang.', timer: 1500, showConfirmButton: false });
+                return;
+            }
+
+            // Validasi ketersediaan barang di keranjang
+            const itemHabis = cart.filter(it => {
+                const b = localDB.barang.find(x => String(x.id_barang) === String(it.id_barang));
+                return b && (parseInt(b.stok_tersedia, 10) || 0) < it.jumlah;
+            });
+            if (itemHabis.length > 0) {
+                const listHabis = itemHabis.map(h => `<div style="background-color: #FFF1F2; color: #881337; border: 1px solid #FECDD3;" class="p-2.5 rounded-xl text-left text-xs font-bold mb-1.5">📦 ${escapeHtml(h.nama_barang)}</div>`).join('');
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Barang Tidak Tersedia',
+                    html: `<p class="text-xs mb-2 font-bold text-left" style="color: #E11D48;">Barang berikut saat ini sedang habis atau dipinjam orang lain:</p><div class="my-2">${listHabis}</div><p class="text-xs mt-2 text-left font-medium" style="color: #334155;">Silakan hapus barang tersebut dari keranjang Anda.</p>`,
+                    confirmButtonColor: '#FF7300'
+                });
+                return;
+            }
+
+            tutupModal('modal-keranjang');
+
+            // Render summary items in form
+            const summaryEl = document.getElementById('form-summary-items');
+            summaryEl.innerHTML = "";
+            cart.forEach(it => {
+                const row = document.createElement('div');
+                row.className = "flex items-center justify-between text-xs ui-body border-b border-orange-200/50 dark:border-gray-800 pb-1";
+                row.innerHTML = `
+                    <span class="font-semibold ui-heading">• ${escapeHtml(it.nama_barang)}</span>
+                    <span class="font-bold text-[#FF7300]">${parseInt(it.jumlah, 10) || 1} unit</span>
+                `;
+                summaryEl.appendChild(row);
+            });
+
+            // Set default dates (minimal H+3 dari hari ini / jeda 3 hari)
+            const minAmbil = getMinTglAmbil(3);
+            const elTglAmbil = document.getElementById('pjm-tgl-ambil');
+            const elTglKembali = document.getElementById('pjm-tgl-kembali');
+            elTglAmbil.value = minAmbil;
+            elTglAmbil.min = minAmbil;
+            elTglKembali.value = minAmbil;
+            elTglKembali.min = minAmbil;
+
+            elTglAmbil.onchange = () => {
+                elTglKembali.min = elTglAmbil.value || minAmbil;
+                if (elTglKembali.value < elTglAmbil.value) {
+                    elTglKembali.value = elTglAmbil.value;
+                }
+            };
+
+            bukaModal('modal-form-pengajuan');
+        }
+
+        function normTglStr(val) {
+            if (!val) return "";
+            const s = String(val).trim();
+            if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+            const d = new Date(s);
+            if (!isNaN(d.getTime())) {
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+            return s.slice(0, 10);
+        }
+
+        let isSubmittingPinjam = false;
+
+        async function submitFormPengajuan(e) {
+            e.preventDefault();
+            if (isSubmittingPinjam) return;
+
+            // Cek ketersediaan stok fisik barang
+            const itemHabis = cart.filter(it => {
+                const b = localDB.barang.find(x => String(x.id_barang) === String(it.id_barang));
+                return b && (parseInt(b.stok_tersedia, 10) || 0) < it.jumlah;
+            });
+            if (itemHabis.length > 0) {
+                const listHabis = itemHabis.map(h => `<div style="background-color: #FFF1F2; color: #881337; border: 1px solid #FECDD3;" class="p-2.5 rounded-xl text-left text-xs font-bold mb-1.5">📦 ${escapeHtml(h.nama_barang)}</div>`).join('');
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Barang Tidak Tersedia',
+                    html: `<p class="text-xs mb-2 font-bold text-left" style="color: #E11D48;">Barang berikut saat ini sedang habis atau dipinjam orang lain:</p><div class="my-2">${listHabis}</div><p class="text-xs mt-2 text-left font-medium" style="color: #334155;">Pengajuan tidak dapat dikirim untuk barang yang sedang habis.</p>`,
+                    confirmButtonColor: '#FF7300'
+                });
+                return;
+            }
+
+            const rawWa = document.getElementById('pjm-wa').value.trim().replace(/[^0-9]/g, '');
+            if (rawWa.length < 9 || rawWa.length > 15) {
+                Swal.fire({ icon: 'warning', title: 'Nomor WhatsApp Tidak Valid', text: 'Masukkan nomor WhatsApp aktif yang valid (9-15 digit angka).', confirmButtonColor: '#FF7300' });
+                return;
+            }
+
+            const minTglAmbil = getMinTglAmbil(3);
+            const tglAmbil = document.getElementById('pjm-tgl-ambil').value;
+            const tglKembali = document.getElementById('pjm-tgl-kembali').value;
+            if (tglAmbil < minTglAmbil) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Jeda Waktu Pengambilan',
+                    html: `<p class="text-xs mb-2 font-bold text-left" style="color: #E11D48;">Pengajuan peminjaman wajib berjarak minimal 3 hari (H-3) sebelum pengambilan.</p><p class="text-xs text-left font-medium" style="color: #334155;">Tanggal pengambilan paling cepat yang dapat dipilih adalah <strong>${minTglAmbil}</strong> untuk persiapan dan verifikasi inventaris oleh pengurus.</p>`,
+                    confirmButtonColor: '#FF7300'
+                });
+                return;
+            }
+            if (tglKembali < tglAmbil) {
+                Swal.fire({ icon: 'warning', title: 'Tanggal Tidak Valid', text: 'Tanggal pengembalian tidak boleh lebih awal dari tanggal pengambilan.', confirmButtonColor: '#FF7300' });
+                return;
+            }
+
+            // Cek bentrok jadwal terhadap peminjaman yang sudah terkunci (MENUNGGU KONFIRMASI PEMINJAM / DIKONFIRMASI / SEDANG DIPINJAM)
+            const statusTerkunci = ["MENUNGGU KONFIRMASI PEMINJAM", "DIKONFIRMASI", "SEDANG DIPINJAM"];
+            const daftarBentrok = [];
+            cart.forEach(it => {
+                const idB = String(it.id_barang);
+                const brg = localDB.barang.find(b => String(b.id_barang) === idB);
+                const totalStok = brg ? (parseInt(brg.stok_total, 10) || 1) : 1;
+                const reqQty = parseInt(it.jumlah, 10) || 1;
+                let sumLocked = 0;
+                const periodeLocked = [];
+
+                (localDB.peminjaman || []).forEach(p => {
+                    const st = (p.status || "").toUpperCase();
+                    if (!statusTerkunci.includes(st)) return;
+                    const pMulai = normTglStr(p.tgl_pengambilan);
+                    const pSelesai = normTglStr(p.tgl_pengembalian);
+                    if (!pMulai || !pSelesai) return;
+
+                    if (tglAmbil <= pSelesai && tglKembali >= pMulai) {
+                        let pItems = [];
+                        try { pItems = typeof p.items_json === 'string' ? JSON.parse(p.items_json || "[]") : (p.items || []); } catch(e) {}
+                        const m = pItems.find(x => String(x.id_barang) === idB);
+                        if (m) {
+                            sumLocked += (parseInt(m.jumlah, 10) || 1);
+                            periodeLocked.push(`${pMulai} s.d ${pSelesai}`);
+                        }
+                    }
+                });
+
+                if (reqQty + sumLocked > totalStok) {
+                    daftarBentrok.push(`• ${it.nama_barang} (Sudah dibooking pada: ${periodeLocked.join(', ')})`);
+                }
+            });
+
+            if (daftarBentrok.length > 0) {
+                const cardsBentrok = daftarBentrok.map(b => `<div style="background-color: #FFF1F2; color: #881337; border: 1px solid #FECDD3;" class="p-2.5 rounded-xl text-left text-xs font-semibold mb-1.5">${escapeHtml(b)}</div>`).join('');
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Jadwal Tanggal Bentrok!',
+                    html: `<p class="text-xs mb-2 font-bold text-left" style="color: #E11D48;">Barang berikut sudah terjadwal/dipinjam pada rentang tanggal yang Anda pilih:</p><div class="my-2 max-h-44 overflow-y-auto">${cardsBentrok}</div><p class="text-xs mt-2 text-left font-medium" style="color: #334155;">Silakan pilih tanggal pengambilan/pengembalian lain atau hapus barang tersebut dari keranjang.</p>`,
+                    confirmButtonColor: '#FF7300'
+                });
+                return;
+            }
+
+            isSubmittingPinjam = true;
+            const btn = document.getElementById('btn-submit-pengajuan');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Mengirim Pengajuan...`;
+
+            // Standarisasi nomor WA ke angka bersih (awalan 0) agar aman di database/sheet dan tidak dianggap formula
+            let cleanWa = rawWa;
+            if (cleanWa.startsWith("62")) {
+                cleanWa = "0" + cleanWa.slice(2);
+            } else if (!cleanWa.startsWith("0")) {
+                cleanWa = "0" + cleanWa;
+            }
+
+            const payload = {
+                action: "ajukan_pinjam",
+                nama_peminjam: document.getElementById('pjm-nama').value.trim(),
+                kontak_wa: cleanWa,
+                asal_organisasi: document.getElementById('pjm-organisasi').value.trim(),
+                kategori_peminjam: document.getElementById('pjm-kategori').value,
+                nama_penanggung_jawab: document.getElementById('pjm-pj').value.trim(),
+                tgl_pengambilan: tglAmbil,
+                tgl_pengembalian: tglKembali,
+                tujuan: document.getElementById('pjm-tujuan').value.trim(),
+                tempat_kegiatan: document.getElementById('pjm-tempat').value.trim(),
+                catatan_tambahan: document.getElementById('pjm-catatan').value.trim(),
+                dokumen_identitas: "",
+                items: cart.map(it => ({
+                    id_barang: it.id_barang,
+                    nama_barang: it.nama_barang,
+                    jumlah: it.jumlah,
+                    kondisi: it.kondisi
+                }))
+            };
+
+            const apiUrl = getApiUrl();
+            let idPinjam = "PJM-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + Math.floor(1000 + Math.random() * 9000);
+
+            if (apiUrl) {
+                try {
+                    const res = await fetch(apiUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(payload)
+                    });
+                    const resJson = await res.json();
+                    if (!resJson.success) {
+                        isSubmittingPinjam = false;
+                        btn.disabled = false;
+                        btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Kirim Pengajuan Sekarang`;
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Pengajuan Gagal',
+                            text: resJson.message || 'Gagal mengirim pengajuan ke server database.',
+                            confirmButtonColor: '#FF7300'
+                        });
+                        return;
+                    }
+                    if (resJson.id_pinjam) idPinjam = resJson.id_pinjam;
+                } catch(err) {
+                    console.warn("Gagal POST ke API, fallback simpan lokal:", err);
+                }
+            }
+
+            // Simpan ke local DB
+            localDB.peminjaman.unshift({
+                id_pinjam: idPinjam,
+                no_surat: "",
+                nama_peminjam: payload.nama_peminjam,
+                kontak_wa: payload.kontak_wa,
+                asal_organisasi: payload.asal_organisasi,
+                kategori_peminjam: payload.kategori_peminjam,
+                nama_penanggung_jawab: payload.nama_penanggung_jawab,
+                items_json: JSON.stringify(payload.items),
+                tgl_pengambilan: payload.tgl_pengambilan,
+                tgl_pengembalian: payload.tgl_pengembalian,
+                tujuan: payload.tujuan,
+                tempat_kegiatan: payload.tempat_kegiatan,
+                catatan_tambahan: payload.catatan_tambahan,
+                dokumen_identitas: "",
+                status: "MENUNGGU VERIFIKASI",
+                catatan_admin: "",
+                created_at: new Date().toISOString().replace("T", " ").substring(0, 19)
+            });
+            saveLocalDB();
+
+            // Reset cart & form
+            cart = [];
+            saveCart();
+            document.getElementById('form-pengajuan-pinjam').reset();
+            tutupModal('modal-form-pengajuan');
+
+            isSubmittingPinjam = false;
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Kirim Pengajuan Sekarang`;
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Pengajuan Berhasil Dikirim!',
+                html: `
+                    <p class="text-xs font-medium mb-2" style="color: #475569;">Simpan Nomor Referensi Anda:</p>
+                    <div style="background-color: #FFF7ED; color: #EA580C; border: 1px solid #FED7AA;" class="p-3 rounded-xl font-mono font-extrabold text-base select-all">
+                        ${escapeHtml(idPinjam)}
+                    </div>
+                    <p class="text-xs font-medium mt-3 leading-relaxed" style="color: #334155;">
+                        Status saat ini: <strong style="color: #D97706;">MENUNGGU VERIFIKASI</strong>.<br>
+                        Anda dapat memeriksa perkembangan pengajuan kapan saja di halaman <a href="status.html" style="color: #FF7300;" class="font-bold underline">Cek Status Peminjaman</a>.
+                    </p>
+                `,
+                confirmButtonText: 'Tutup',
+                confirmButtonColor: '#FF7300'
+            });
+        }
+
+        // ==========================================
+        // HELPERS
+        // ==========================================
+        function bukaModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
+        function tutupModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+
+        function compressImage(file, maxDimension, quality, callback) {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = (event) => {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = () => {
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > height) {
+                        if (width > maxDimension) {
+                            height = Math.round((height * maxDimension) / width);
+                            width = maxDimension;
+                        }
+                    } else {
+                        if (height > maxDimension) {
+                            width = Math.round((width * maxDimension) / height);
+                            height = maxDimension;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    callback(canvas.toDataURL('image/jpeg', quality));
+                };
+            };
+        }
+    </script>
+</body>
+</html>
